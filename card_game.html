@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Card Game - Highest Card Wins!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .instructions h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .instructions ul {
+            list-style-position: inside;
+            line-height: 1.8;
+            color: #555;
+        }
+
+        .game-info {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2em;
+            color: #333;
+        }
+
+        .cards-container {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .card-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card {
+            width: 140px;
+            height: 200px;
+            background: white;
+            border: 3px solid #333;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card.red {
+            color: #dc3545;
+        }
+
+        .card.black {
+            color: #000;
+        }
+
+        .card-rank-top {
+            font-size: 24px;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .card-suit-center {
+            font-size: 48px;
+            text-align: center;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .card-rank-bottom {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: right;
+            line-height: 1;
+            transform: rotate(180deg);
+        }
+
+        .player-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .card-value {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .result {
+            text-align: center;
+            font-size: 1.5em;
+            margin: 20px 0;
+            font-weight: bold;
+            min-height: 40px;
+        }
+
+        .result.winner {
+            color: #28a745;
+        }
+
+        .result.tie {
+            color: #ffc107;
+        }
+
+        .scores {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            font-size: 1.3em;
+        }
+
+        .score-item {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+        }
+
+        .score-label {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .score-value {
+            color: #333;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .final-results {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .final-results h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .winner-announcement {
+            font-size: 2em;
+            color: #28a745;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="game-container">
+        <h1>🎴 Card Game - Highest Card Wins! 🎴</h1>
+
+        <div id="instructions" class="instructions">
+            <h2>INSTRUCTIONS</h2>
+            <ul>
+                <li>Two players compete in a battle of cards</li>
+                <li>Each hand, both players are dealt one card</li>
+                <li>The player with the highest card wins both cards</li>
+                <li>Card values: 2 (lowest) → A (highest)</li>
+                <li>If tied, each player keeps their own card</li>
+                <li>After 26 hands, the player with the most cards wins!</li>
+            </ul>
+            <button id="startBtn">Start Game</button>
+        </div>
+
+        <div id="gamePlay" class="hidden">
+            <div class="game-info">
+                <div id="handNumber">Hand #1</div>
+            </div>
+
+            <div class="cards-container" id="cardsContainer"></div>
+
+            <div id="result" class="result"></div>
+
+            <div class="scores">
+                <div class="score-item">
+                    <div class="score-label">Player 1</div>
+                    <div class="score-value" id="score1">0</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">Player 2</div>
+                    <div class="score-value" id="score2">0</div>
+                </div>
+            </div>
+
+            <button id="nextBtn">Next Hand</button>
+        </div>
+
+        <div id="finalResults" class="final-results hidden"></div>
+    </div>
+
+    <script src="card_game.js"></script>
+</body>
+
+</html>
